@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Reports{% endblock %}
+{% block head %}<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>{% endblock %}
+{% block content %}
+{% macro tbl(df, name) %}{% if df.empty %}<p>No data.</p>{% else %}<table><tr>{% for c in df.columns %}<th>{{ c }}</th>{% endfor %}</tr>
+{% for row in df.itertuples(index=False) %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</table>
+<p class="noprint"><a href="{{ url_for('main.report_export', name=name, start=start, end=end) }}">Download CSV</a></p>{% endif %}{% endmacro %}
+<h2>Reports</h2>
+<div class="card"><form class="row" method="get">
+<label>From<input type="date" name="start" value="{{ start }}"></label><label>To<input type="date" name="end" value="{{ end }}"></label>
+<label>Charts show<select name="metric"><option value="revenue" {{ 'selected' if metric=='revenue' }}>Revenue</option><option value="quantity" {{ 'selected' if metric=='quantity' }}>Quantity</option></select></label>
+<button class="btn">Apply</button></form></div>
+<div class="kpis">
+ <div class="kpi">Total revenue<b>₹{{ '%.2f'|format(kpi.total_revenue) }}</b></div>
+ <div class="kpi">Average bill value<b>₹{{ '%.2f'|format(kpi.avg_bill) }}</b></div>
+ <div class="kpi">Stock turnover<b>{{ kpi.stock_turnover }}</b></div>
+ <div class="kpi">Low-stock items<b>{{ kpi.low_stock_count }}</b></div>
+ <div class="kpi">Top category share<b>{{ kpi.top_category }} {{ kpi.top_category_share }}%</b></div></div>
+<div class="card">{{ charts.daily|safe }}</div><div class="card">{{ charts.monthly|safe }}</div>
+<div class="card">{{ charts.top|safe }}</div><div class="card">{{ charts.category|safe }}</div>
+<div class="card"><h3>Daily Sales Report</h3>{{ tbl(daily, 'daily') }}</div>
+<div class="card"><h3>Monthly Sales Report</h3>{{ tbl(monthly, 'monthly') }}</div>
+<div class="card"><h3>Top Products</h3>{{ tbl(top, 'top_products') }}</div>
+<div class="card"><h3>Category-wise share</h3>{{ tbl(cats, 'category_share') }}</div>
+<div class="card"><h3>Low Stock Report</h3>{{ tbl(low, 'low_stock') }}</div>
+<div class="card"><h3>Expiry Report (next 15 days)</h3>{{ tbl(exp, 'expiry') }}</div>
+<div class="card"><h3>Slow-moving products (no sales in last 30 days)</h3>{{ tbl(slow, 'slow_moving') }}</div>
+<div class="card"><h3>7-day revenue forecast (estimate)</h3>
+<p>Average of the same weekday over the last 8 weeks. It is a planning estimate, not a guarantee.</p>{{ tbl(forecast, 'forecast') }}</div>
+{% endblock %}

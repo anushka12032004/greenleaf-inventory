@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Billing{% endblock %}{% block content %}
+<h2>New bill</h2>
+<div class="card"><form method="post" id="billform"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<div id="lines"></div>
+<p><button type="button" class="btn grey" onclick="addLine()">+ Add item</button></p>
+<div class="row"><label>Discount %<input name="discount" type="number" min="0" max="100" step="0.1" value="0"></label></div>
+<p>Estimated total: <b id="total">₹0.00</b> (final amount is calculated on the server)</p>
+<button class="btn">Create bill</button></form></div>
+<script>
+const P = {{ products|map(attribute='product_id')|list|tojson }}.map((id,i)=>({id,
+  name: {{ products|map(attribute='name')|list|tojson }}[i], price: {{ products|map(attribute='unit_price')|list|tojson }}[i],
+  stock: {{ products|map(attribute='stock_qty')|list|tojson }}[i]}));
+function addLine(){const d=document.createElement('div');d.className='row';
+ d.innerHTML='<label>Product<select name="product_id" onchange="calc()"><option value="">- choose -</option>'+P.map(p=>`<option value="${p.id}">${p.name} (₹${p.price.toFixed(2)}, stock ${p.stock})</option>`).join('')+'</select></label>'
+ +'<label>Qty<input name="quantity" type="number" min="1" value="1" oninput="calc()" style="width:80px"></label>'
+ +'<button type="button" class="btn red" onclick="this.parentNode.remove();calc()">✕</button>';
+ document.getElementById('lines').appendChild(d);}
+function calc(){let t=0;document.querySelectorAll('#lines .row').forEach(r=>{const p=P.find(x=>x.id==r.querySelector('select').value);
+ const q=parseInt(r.querySelector('input').value)||0;if(p&&q>0)t+=p.price*q;});
+ const d=parseFloat(document.querySelector('[name=discount]').value)||0;
+ document.getElementById('total').textContent='₹'+(t*(1-Math.min(Math.max(d,0),100)/100)).toFixed(2);}
+document.querySelector('[name=discount]').addEventListener('input',calc);addLine();
+</script>{% endblock %}

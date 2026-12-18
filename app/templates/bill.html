@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Bill {{ sale.sale_id }}{% endblock %}{% block content %}
+<div class="card" style="max-width:640px"><h2>Bill #{{ sale.sale_id }}</h2>
+<p>{{ sale.sale_date }} {{ sale.sale_time }} · Cashier: {{ sale.username }}</p>
+<table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+{% for i in items %}<tr><td>{{ i.name }}</td><td>{{ i.quantity }}</td><td>₹{{ '%.2f'|format(i.price) }}</td><td>₹{{ '%.2f'|format(i.line_total) }}</td></tr>{% endfor %}
+<tr><th colspan="3">Discount</th><th>{{ sale.discount_pct }}%</th></tr>
+<tr><th colspan="3">Total</th><th>₹{{ '%.2f'|format(sale.total_amount) }}</th></tr></table>
+<p class="noprint"><a class="btn" href="{{ url_for('main.bill_download', sale_id=sale.sale_id, fmt='pdf') }}">Download PDF</a>
+<a class="btn grey" href="{{ url_for('main.bill_download', sale_id=sale.sale_id, fmt='csv') }}">Download CSV</a>
+<a class="btn grey" href="{{ url_for('main.billing') }}">New bill</a></p></div>{% endblock %}

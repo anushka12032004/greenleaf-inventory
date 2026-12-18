@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block content %}
+<h2>Welcome, {{ session.username }}</h2>
+{% if kpi %}
+<p>Last 30 days ({{ start }} to {{ end }})</p>
+<div class="kpis">
+ <div class="kpi">Total revenue<b>₹{{ '%.2f'|format(kpi.total_revenue) }}</b></div>
+ <div class="kpi">Average bill<b>₹{{ '%.2f'|format(kpi.avg_bill) }}</b></div>
+ <div class="kpi">Bills<b>{{ kpi.bills }}</b></div>
+ <div class="kpi">Stock turnover<b>{{ kpi.stock_turnover }}</b></div>
+ <div class="kpi">Low-stock items<b class="{{ 'warn' if kpi.low_stock_count }}">{{ kpi.low_stock_count }}</b></div>
+ <div class="kpi">Top category<b>{{ kpi.top_category }} ({{ kpi.top_category_share }}%)</b></div>
+</div>
+<div class="card"><h3>⚠ Low stock (top 5)</h3>
+{% if low.empty %}<p>All good.</p>{% else %}<table><tr><th>Product</th><th>Stock</th><th>Reorder at</th></tr>
+{% for r in low.itertuples() %}<tr><td>{{ r.name }}</td><td class="warn">{{ r.stock_qty }}</td><td>{{ r.reorder_level }}</td></tr>{% endfor %}</table>{% endif %}</div>
+<div class="card"><h3>⏰ Expiring within 15 days (top 5)</h3>
+{% if exp.empty %}<p>Nothing expiring soon.</p>{% else %}<table><tr><th>Product</th><th>Stock</th><th>Expires</th></tr>
+{% for r in exp.itertuples() %}<tr><td>{{ r.name }}</td><td>{{ r.stock_qty }}</td><td>{{ r.expiry_date }}</td></tr>{% endfor %}</table>{% endif %}</div>
+{% else %}<div class="card"><a class="btn" href="{{ url_for('main.billing') }}">Create a new bill</a></div>{% endif %}
+<div class="card"><h3>Recent bills</h3>
+{% if bills %}<table><tr><th>#</th><th>Date</th><th>Cashier</th><th>Total</th></tr>
+{% for b in bills %}<tr><td><a href="{{ url_for('main.bill_view', sale_id=b.sale_id) }}">{{ b.sale_id }}</a></td><td>{{ b.sale_date }} {{ b.sale_time }}</td><td>{{ b.username }}</td><td>₹{{ '%.2f'|format(b.total_amount) }}</td></tr>{% endfor %}</table>
+{% else %}<p>No bills yet.</p>{% endif %}</div>{% endblock %}
