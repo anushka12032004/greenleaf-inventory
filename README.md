@@ -3,7 +3,7 @@
 A Flask + SQLite web app to manage products, stock, billing and sales analytics for a small grocery store.
 Replaces paper registers with one system: automatic stock deduction, low-stock / near-expiry alerts, sales reports and charts.
 
-**Live demo:** _add your link here_ | **Demo logins:** `admin / admin123` · `cashier / cashier123` (demo data only)
+**Live demo:** https://greenleaf-inventory-pk7q.onrender.com | **Demo logins:** `admin / admin123` · `cashier / cashier123` (demo data only)
 
 ## Screenshots
 
